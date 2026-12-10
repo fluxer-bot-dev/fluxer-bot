@@ -115,7 +115,6 @@ jobs:
                   model: process.env.OPENAI_MODEL,
                   input: prompt,
                   max_output_tokens: 1200,
-                  temperature: 0,
                   text: {
                     format: {
                       type: "json_schema",

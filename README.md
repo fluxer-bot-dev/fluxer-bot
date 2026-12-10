@@ -30,6 +30,7 @@ Create a `.env` file based on `.env.example`.
 | `NODE_ENV` | No | Defaults to development behavior if not set |
 | `COMMAND_PREFIX` | No | Default command prefix when a guild override is not set |
 | `PREFIX_CACHE_TTL_SECONDS` | No | Cache TTL (seconds) for per-guild prefixes (default 300) |
+| `TEST_DATABASE_URL` | Only for `test:integration` | A separate PostgreSQL database for integration tests. Must differ from `DATABASE_URL`: the tests delete all rows |
 
 ## Running Locally
 
@@ -104,6 +105,20 @@ bun run build
 ```bash
 bun run test
 ```
+
+Unit tests mock the data layer and need no database.
+
+### Integration tests
+
+`tests/integration/*.int.ts` run the data layer against a real PostgreSQL database. They use the `.int.ts` suffix so plain `bun test` never picks them up; the unit tests' module mocks would otherwise leak into them.
+
+```bash
+createdb fluxer_test   # once; any empty database works
+TEST_DATABASE_URL=postgresql://fluxer:fluxer@localhost:5432/fluxer_test?schema=public \
+  bun run test:integration
+```
+
+The preload (`tests/integration/setup.ts`) refuses to run if `TEST_DATABASE_URL` is unset or equals `DATABASE_URL`, then applies migrations with `prisma migrate deploy`. Every test starts from empty tables.
 
 ## Lint & Format
 

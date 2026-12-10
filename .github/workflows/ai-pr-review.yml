@@ -114,7 +114,10 @@ jobs:
                 body: JSON.stringify({
                   model: process.env.OPENAI_MODEL,
                   input: prompt,
-                  max_output_tokens: 1200,
+                  // Reasoning tokens count toward this limit; at 1200 the model
+                  // could spend it all reasoning and return no text.
+                  max_output_tokens: 8000,
+                  reasoning: { effort: "low" },
                   text: {
                     format: {
                       type: "json_schema",
@@ -261,6 +264,9 @@ jobs:
             `.trim();
 
             const oai = await callOpenAI(prompt);
+            if (oai.status !== "completed") {
+              core.warning(`OpenAI response status: ${oai.status}; incomplete_details: ${JSON.stringify(oai.incomplete_details ?? null)}`);
+            }
             let text = extractOutputText(oai);
             text = stripFencesToJson(text);
 

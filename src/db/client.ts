@@ -1,3 +1,5 @@
+import "dotenv/config";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 
 type PrismaGlobal = typeof globalThis & {
@@ -6,7 +8,16 @@ type PrismaGlobal = typeof globalThis & {
 
 const prismaGlobal = globalThis as PrismaGlobal;
 
-export const prisma = prismaGlobal.prisma ?? new PrismaClient();
+// Prisma 7 connects through a driver adapter instead of a bundled query
+// engine. The adapter reads DATABASE_URL when the client is created (hence
+// dotenv above), but opens its pg pool only on first connect, so a missing
+// DATABASE_URL is still reported by connectDb() below.
+function createPrismaClient(): PrismaClient {
+  const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
+  return new PrismaClient({ adapter });
+}
+
+export const prisma = prismaGlobal.prisma ?? createPrismaClient();
 
 if (process.env.NODE_ENV !== "production") {
   prismaGlobal.prisma = prisma;

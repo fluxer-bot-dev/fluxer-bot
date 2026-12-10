@@ -91,6 +91,8 @@ bun run db:generate # regenerate Prisma client
 bun run db:reset    # DEV ONLY: drops and recreates the database
 ```
 
+Prisma 7 reads its settings from `prisma.config.ts`, which takes the connection string from `DATABASE_URL` (loading `.env` first). At runtime the client connects through the `@prisma/adapter-pg` driver adapter. `bun install` regenerates the Prisma client via the `postinstall` script; run `bun run db:generate` yourself after editing `prisma/schema.prisma`.
+
 ## Type Checking & Build
 
 The bot runs TypeScript directly with Bun, so a build step is not required for normal usage. The `build` script exists primarily for CI or artifact generation.

@@ -7,10 +7,17 @@ updates:
     schedule:
       interval: "weekly"
 
-  # Keep npm-style dependencies in package.json up to date.
-  - package-ecosystem: "npm"
+  # Keep package.json dependencies up to date. The "bun" ecosystem updates
+  # bun.lock along with package.json; the "npm" ecosystem left it stale, so
+  # CI's `bun install --frozen-lockfile` failed on every bump.
+  - package-ecosystem: "bun"
     directory: "/"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
-
+    groups:
+      # Prisma's packages must move in lockstep; separate PRs can't pass CI.
+      prisma:
+        patterns:
+          - "prisma"
+          - "@prisma/*"
